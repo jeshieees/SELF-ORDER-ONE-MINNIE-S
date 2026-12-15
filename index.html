@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Minnie's — Self-Order</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <img id="headerLogoImg" src="images/logo-oneminnies.png" alt="Logo One Minnie's" />
+        <span id="headerLogoFallback">1M</span>
+      </div>
+      <div>
+        <h1 class="brand-title">One Minnie's</h1>
+        <p class="brand-sub">Self-Order Experience</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="headerTableBtn" class="table-badge" title="Ganti Nomor Meja">
+        <span class="dot"></span>
+        <span id="activeTableLabel">Meja 01</span>
+      </button>
+
+      <button type="button" id="myOrderStatusBtn" class="btn-status-nav hidden">
+        Status Pesananku <span id="myOrderPulse" class="pulse-dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NOTIFIKASI PESANAN SELESAI -->
+  <div id="orderReadyBanner" class="ready-banner hidden">
+    <div class="ready-banner-content">
+      <span class="ready-icon">✓</span>
+      <div>
+        <strong id="readyBannerTitle">Pesanan Anda Sudah Diterima!</strong>
+        <p id="readyBannerDesc">Pesanan Anda telah siap.</p>
+      </div>
+    </div>
+    <div class="ready-banner-actions">
+      <button type="button" id="viewReadyOrderBtn" class="btn-light-sm">Lihat Detail</button>
+      <button type="button" id="dismissReadyBannerBtn" class="close-banner-btn">×</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW UTAMA: SELF-ORDER PELANGGAN
+       ========================================================= -->
+  <main id="customerView" class="container">
+    <!-- TAHAP 1: PILIH NOMOR MEJA -->
+    <section id="step1Section" class="step-card">
+      <div class="step-center-box table-select-box">
+        <span class="pill-tag">Selamat Datang di One Minnie's</span>
+        <h2>Pilih Nomor Meja Anda</h2>
+        <p class="step-desc">
+          Silakan pilih nomor meja tempat Anda duduk untuk melanjutkan pemesanan.
+        </p>
+
+        <div id="tableSelectionGrid" class="table-select-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAHAP 2: PILIH LAYANAN (DINE IN / TAKE AWAY) -->
+    <section id="step2Section" class="step-card hidden">
+      <div class="step-center-box">
+        <span class="pill-tag" id="step2TableBadge">Meja 01</span>
+        <h2>Pilih Jenis Layanan</h2>
+        <p class="step-desc">
+          Silakan pilih jenis layanan pesanan Anda di One Minnie's.
+        </p>
+
+        <div class="service-cards-grid">
+          <button type="button" class="service-choice-card active" data-service="Dine In">
+            <strong>Dine In</strong>
+          </button>
+
+          <button type="button" class="service-choice-card" data-service="Take Away">
+            <strong>Take Away</strong>
+          </button>
+        </div>
+
+        <div class="form-group-inline">
+          <label for="customerNameInput">Nama Pemesan (Opsional):</label>
+          <input type="text" id="customerNameInput" placeholder="Masukkan nama Anda..." />
+        </div>
+
+        <div class="step-nav-footer">
+          <button type="button" id="backToStep1Btn" class="btn-secondary">&lt; Ganti Meja</button>
+          <button type="button" id="toStep3Btn" class="btn-primary">Buka Daftar Menu &gt;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAHAP 3: DAFTAR MENU -->
+    <section id="step3Section" class="hidden">
+      <div class="menu-top-strip">
+        <div>
+          <span class="pill-tag" id="step3ContextPill">Meja 01 - Dine In</span>
+          <h2>Daftar Menu One Minnie's</h2>
+          <p class="step-desc">Klik <strong>+ Tambah</strong> pada menu untuk memasukkannya ke keranjang.</p>
+        </div>
+        <button type="button" id="backToStep2Btn" class="btn-secondary">&lt; Ubah Layanan</button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari menu (contoh: Latte, Rice, Tiramisu, Fries)..."
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-btn hidden">×</button>
+        </div>
+
+        <div class="category-tabs" id="categoryTabs">
+          <button type="button" class="tab-btn active" data-category="All">Semua Menu</button>
+          <button type="button" class="tab-btn" data-category="Coffee">Coffee</button>
+          <button type="button" class="tab-btn" data-category="Ice Cream">Ice Cream</button>
+          <button type="button" class="tab-btn" data-category="Tea">Tea</button>
+          <button type="button" class="tab-btn" data-category="Special Drink">Special Drink</button>
+          <button type="button" class="tab-btn" data-category="Dessert">Dessert</button>
+          <button type="button" class="tab-btn" data-category="Snacks">Snacks</button>
+          <button type="button" class="tab-btn" data-category="Milk Based">Milk Based</button>
+          <button type="button" class="tab-btn" data-category="Rice">Rice</button>
+        </div>
+      </div>
+
+      <div id="menuGrid" class="menu-grid"></div>
+
+      <!-- FLOATING BAR KERANJANG -->
+      <div id="floatingCartBar" class="floating-cart-bar hidden">
+        <div class="floating-cart-info">
+          <span class="cart-count-pill" id="floatingCartCount">0 Item</span>
+          <div class="floating-cart-text">
+            <small>Total Sementara (Termasuk Pajak 11%)</small>
+            <strong id="floatingCartTotal" class="nowrap-price">Rp 0</strong>
+          </div>
+        </div>
+        <button type="button" id="openCartDrawerBtn" class="btn-cart-view">
+          Lihat Keranjang Pesanan &gt;
+        </button>
+      </div>
+    </section>
+
+    <!-- TAHAP 4: STATUS PESANAN PEMBELI -->
+    <section id="step4Section" class="step-card hidden">
+      <div class="status-header-row">
+        <div>
+          <span class="pill-tag">Pesanan Anda</span>
+          <h2>Status Pesanan Anda</h2>
+          <p class="step-desc">Pantau rincian dan perkembangan pesanan Anda di sini.</p>
+        </div>
+        <button type="button" id="orderMoreBtn" class="btn-secondary">+ Pesan Lagi</button>
+      </div>
+
+      <div id="customerOrdersContainer" class="customer-orders-list"></div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MODAL 1: KERANJANG PESANAN
+       ========================================================= -->
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Keranjang Pesanan</h3>
+          <small id="cartModalMeta">Meja 01 - Dine In</small>
+        </div>
+        <button type="button" class="close-modal-btn" data-close="cartModal">×</button>
+      </div>
+
+      <div id="cartItemsContainer" class="cart-items"></div>
+
+      <div class="cart-modal-summary">
+        <div class="summary-row">
+          <span>Total Menu</span>
+          <strong id="totalItemsCount">0 item</strong>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="subtotalPriceText" class="nowrap-price">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Pajak Restoran / PB1 (11%)</span>
+          <strong id="taxPriceText" class="nowrap-price">Rp 0</strong>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total Pembayaran</span>
+          <strong id="totalPriceText" class="nowrap-price">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="modal-footer between">
+        <button type="button" id="clearCartBtn" class="btn-text-danger">Kosongkan Keranjang</button>
+        <div class="footer-right-btns">
+          <button type="button" class="btn-secondary" data-close="cartModal">+ Tambah Menu Lain</button>
+          <button type="button" id="proceedPaymentBtn" class="btn-primary">Lanjut Pembayaran &gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: PEMBAYARAN RUNTUT (QRIS, E-WALLET, DEBIT, TUNAI)
+       ========================================================= -->
+  <div id="paymentModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Pembayaran Pesanan</h3>
+          <small id="paySummaryMeta">Meja 01 - Dine In</small>
+        </div>
+        <button type="button" class="close-modal-btn" data-close="paymentModal">×</button>
+      </div>
+
+      <div class="pay-amount-banner">
+        <div class="pay-amount-info">
+          <span class="pay-amount-label">Total Tagihan (Termasuk Pajak 11%)</span>
+          <small id="payBreakdownText" class="pay-breakdown-text">Subtotal Rp 0 + Pajak 11% Rp 0</small>
+        </div>
+        <strong id="payTotalAmount" class="pay-total-value nowrap-price">Rp 0</strong>
+      </div>
+
+      <div class="pay-section-head">
+        <span class="sub-label">Langkah 1 • Pilih Metode Pembayaran</span>
+        <span class="pay-security-tag">Terverifikasi • Aman</span>
+      </div>
+
+      <div class="payment-methods-grid" id="paymentMethodTabs">
+        <button type="button" class="pay-method-btn active" data-method="QRIS">
+          <div class="pay-method-top">
+            <span class="pay-channel-kicker">INSTAN</span>
+            <span class="pay-radio-dot" aria-hidden="true"></span>
+          </div>
+          <strong>QRIS</strong>
+          <span>Scan QR semua bank &amp; e-wallet</span>
+        </button>
+
+        <button type="button" class="pay-method-btn" data-method="E-Wallet">
+          <div class="pay-method-top">
+            <span class="pay-channel-kicker">DOMPET DIGITAL</span>
+            <span class="pay-radio-dot" aria-hidden="true"></span>
+          </div>
+          <strong>E-Wallet</strong>
+          <span>DANA • GoPay • ShopeePay • OVO • LinkAja</span>
+        </button>
+
+        <button type="button" class="pay-method-btn" data-method="Debit">
+          <div class="pay-method-top">
+            <span class="pay-channel-kicker">TRANSFER / EDC</span>
+            <span class="pay-radio-dot" aria-hidden="true"></span>
+          </div>
+          <strong>Debit</strong>
+          <span>Kartu debit / transfer rekening</span>
+        </button>
+
+        <button type="button" class="pay-method-btn" data-method="Tunai">
+          <div class="pay-method-top">
+            <span class="pay-channel-kicker">LANGSUNG</span>
+            <span class="pay-radio-dot" aria-hidden="true"></span>
+          </div>
+          <strong>Tunai</strong>
+          <span>Uang tunai di tempat</span>
+        </button>
+      </div>
+
+      <div class="pay-section-head">
+        <span class="sub-label">Langkah 2 • Detail &amp; Instruksi Pembayaran</span>
+      </div>
+
+      <div class="payment-detail-box">
+        <div id="panelQRIS" class="pay-panel">
+          <div class="qris-card">
+            <div class="qris-header">
+              <span class="qris-badge">QRIS</span>
+              <span>One Minnie's — Official Merchant</span>
+            </div>
+            <div class="qris-code-wrap">
+              <img
+                id="qrisMerchantImg"
+                src="images/qris-asli.png"
+                alt="Kode QRIS One Minnie's"
+                class="qris-real-img"
+              />
+            </div>
+            <p class="qris-merchant-name">NMID: ID1026001928374 • ONE MINNIE'S</p>
+            <ol class="pay-steps">
+              <li>Buka aplikasi m-Banking atau E-Wallet Anda.</li>
+              <li>Scan kode QR di atas dan periksa nominal tagihan.</li>
+              <li>Setelah berhasil, klik <strong>Konfirmasi Pembayaran</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div id="panelEWallet" class="pay-panel hidden">
+          <label class="sub-label">Pilih Penyedia E-Wallet:</label>
+          <div class="ewallet-selector" id="ewalletProviderTabs">
+            <button type="button" class="ewallet-btn active" data-provider="DANA">DANA</button>
+            <button type="button" class="ewallet-btn" data-provider="GoPay">GoPay</button>
+            <button type="button" class="ewallet-btn" data-provider="ShopeePay">ShopeePay</button>
+            <button type="button" class="ewallet-btn" data-provider="OVO">OVO</button>
+            <button type="button" class="ewallet-btn" data-provider="LinkAja">LinkAja</button>
+          </div>
+
+          <div class="transfer-info-card">
+            <div class="info-row">
+              <span>Aplikasi Tujuan</span>
+              <strong id="selectedEwalletName">DANA</strong>
+            </div>
+            <div class="info-row">
+              <span>Nomor Tujuan</span>
+              <div class="copy-wrap">
+                <strong id="ewalletPhoneNumber" class="nowrap-price">+62 813-6743-5093</strong>
+                <button type="button" class="btn-copy" data-copy="+62 813-6743-5093">Salin</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span>Atas Nama</span>
+              <strong>JESICA MOZA AANG</strong>
+            </div>
+            <div class="info-row">
+              <span>Nominal Transfer</span>
+              <strong id="ewalletNominal" class="nowrap-price">Rp 0</strong>
+            </div>
+          </div>
+          <p class="helper-note">
+            Pastikan nama penerima <strong>JESICA MOZA AANG</strong> sudah sesuai sebelum menyelesaikan transaksi.
+          </p>
+        </div>
+
+        <div id="panelDebit" class="pay-panel hidden">
+          <div class="transfer-info-card">
+            <div class="info-row">
+              <span>Metode</span>
+              <strong>Kartu Debit / Transfer Bank</strong>
+            </div>
+            <div class="info-row">
+              <span>Bank Tujuan</span>
+              <strong>Bank BCA / Mandiri</strong>
+            </div>
+            <div class="info-row">
+              <span>Nomor Rekening</span>
+              <div class="copy-wrap">
+                <strong class="nowrap-price">8830-1928-4410</strong>
+                <button type="button" class="btn-copy" data-copy="883019284410">Salin</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span>Atas Nama</span>
+              <strong>JESICA MOZA AANG</strong>
+            </div>
+            <div class="info-row">
+              <span>Total Pembayaran</span>
+              <strong id="debitNominal" class="nowrap-price">Rp 0</strong>
+            </div>
+          </div>
+          <p class="helper-note">
+            Transfer melalui mobile banking ke rekening di atas atau gunakan kartu debit di mesin EDC.
+          </p>
+        </div>
+
+        <div id="panelTunai" class="pay-panel hidden">
+          <div class="cash-info-card">
+            <h4>Pembayaran Tunai</h4>
+            <p>
+              Pesanan dari <strong id="tunaiTableLabel">Meja 01</strong> akan tercatat.
+              Silakan siapkan pembayaran tunai sebesar <strong id="tunaiNominal" class="nowrap-price">Rp 0</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="backToCartFromPayBtn" class="btn-secondary">&lt; Kembali ke Keranjang</button>
+        <button type="button" id="confirmPaymentBtn" class="btn-primary">
+          Konfirmasi Pembayaran
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3A: STRUK DIGITAL (MUNCUL PERTAMA KALI SETELAH BAYAR)
+       ========================================================= -->
+  <div id="digitalReceiptModal" class="modal-backdrop hidden">
+    <div class="modal-card digital-receipt-card">
+      <div class="modal-header">
+        <div>
+          <span class="pill-tag">Struk Digital Resmi</span>
+          <h3>Pembayaran Berhasil</h3>
+        </div>
+        <button type="button" class="close-modal-btn" data-close="digitalReceiptModal">×</button>
+      </div>
+
+      <div class="digital-receipt-box">
+        <div class="dig-header">
+          <div class="dig-logo-wrap">
+            <img id="digLogoImg" src="images/logo-oneminnies.png" alt="Logo One Minnie's" />
+            <span id="digLogoFallback" class="logo-fallback-badge">1M</span>
+          </div>
+          <div>
+            <h4>ONE MINNIE'S</h4>
+            <p>Specialty Coffee, Ice Cream &amp; Dessert House</p>
+          </div>
+          <span class="dig-paid-pill">LUNAS</span>
+        </div>
+
+        <div class="dig-meta">
+          <div><small>No. Struk</small><strong id="digReceiptNo">#INV-00000</strong></div>
+          <div><small>No. Pesanan</small><strong id="digOrderId">ORD-00000</strong></div>
+          <div><small>Meja &amp; Layanan</small><strong id="digTableService">Meja 01 • Dine In</strong></div>
+          <div><small>Waktu</small><strong id="digDateTime">-</strong></div>
+        </div>
+
+        <div id="digItemsList" class="dig-items"></div>
+
+        <div class="dig-summary">
+          <div class="dig-sum-row">
+            <span>Subtotal (<span id="digQty">0</span> item)</span>
+            <span id="digSubtotal" class="nowrap-price">Rp 0</span>
+          </div>
+          <div class="dig-sum-row">
+            <span>Pajak Restoran / PB1 (11%)</span>
+            <span id="digTax" class="nowrap-price">Rp 0</span>
+          </div>
+          <div class="dig-sum-row dig-total">
+            <span>Total Bayar</span>
+            <span id="digGrandTotal" class="nowrap-price">Rp 0</span>
+          </div>
+          <div class="dig-sum-row">
+            <span>Metode Pembayaran</span>
+            <strong id="digPaymentMethod">QRIS</strong>
+          </div>
+        </div>
+
+        <!-- INFO WI-FI KAFE -->
+        <div class="wifi-card">
+          <div class="wifi-title-row">
+            <strong>Free Wi-Fi Zone</strong>
+            <span id="digWifiSsid">One Minnie's</span>
+          </div>
+          <div class="wifi-cred-row">
+            <span>Password: <strong id="digWifiPass">ngopiminnies</strong></span>
+            <button type="button" id="copyWifiPassBtn" class="btn-copy">Salin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer between">
+        <button type="button" id="openPaperReceiptBtn" class="btn-secondary">
+          Cetak Struk
+        </button>
+        <button type="button" id="digToStatusBtn" class="btn-primary">
+          Lihat Status Pesanan &gt;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3B: STRUK KERTAS (MUNCUL SAAT KLIK "CETAK STRUK")
+       ========================================================= -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-card receipt-modal-card">
+      <div class="modal-header no-print">
+        <h3>Struk Kertas</h3>
+        <button type="button" class="close-modal-btn" data-close="receiptModal">×</button>
+      </div>
+
+      <div id="receiptPaper" class="receipt-paper">
+        <div class="receipt-top-edge"></div>
+        <div class="receipt-body">
+          <div class="receipt-brand">
+            <div class="receipt-logo-wrap">
+              <img id="rcpLogoImg" src="images/logo-oneminnies.png" alt="Logo One Minnie's" />
+              <span id="rcpLogoFallback" class="receipt-logo-circle">1M</span>
+            </div>
+            <h4>ONE MINNIE'S</h4>
+            <p>Specialty Coffee, Ice Cream &amp; Dessert House</p>
+            <p>Jl. Jend. Sudirman No. 45, Palembang</p>
+            <p>Telp: +62 813-6743-5093</p>
+          </div>
+
+          <div class="receipt-divider">================================</div>
+
+          <div class="receipt-meta-grid">
+            <div class="r-row"><span>No. Struk</span><span id="rcpNumber">#INV-00000</span></div>
+            <div class="r-row"><span>No. Pesanan</span><span id="rcpOrderId">ORD-00000</span></div>
+            <div class="r-row"><span>Tanggal</span><span id="rcpDate">-</span></div>
+            <div class="r-row"><span>Waktu</span><span id="rcpTime">-</span></div>
+            <div class="r-row"><span>Nomor Meja</span><strong id="rcpTable">Meja 01</strong></div>
+            <div class="r-row"><span>Layanan</span><span id="rcpService">Dine In</span></div>
+            <div class="r-row"><span>Pemesan</span><span id="rcpCustomer">-</span></div>
+          </div>
+
+          <div class="receipt-divider">--------------------------------</div>
+
+          <div id="rcpItemsList" class="receipt-items-list"></div>
+
+          <div class="receipt-divider">--------------------------------</div>
+
+          <div class="receipt-totals">
+            <div class="r-row">
+              <span>Subtotal (<span id="rcpTotalQty">0</span> item)</span>
+              <span id="rcpSubtotal" class="nowrap-price">Rp 0</span>
+            </div>
+            <div class="r-row">
+              <span>Pajak Restoran / PB1 (11%)</span>
+              <span id="rcpTax" class="nowrap-price">Rp 0</span>
+            </div>
+            <div class="receipt-divider">================================</div>
+            <div class="r-row r-grand-total">
+              <span>TOTAL BAYAR</span>
+              <span id="rcpGrandTotal" class="nowrap-price">Rp 0</span>
+            </div>
+            <div class="r-row">
+              <span>Metode Bayar</span>
+              <span id="rcpPaymentMethod">QRIS</span>
+            </div>
+            <div class="r-row">
+              <span>Status Bayar</span>
+              <strong id="rcpPaymentStatus">LUNAS</strong>
+            </div>
+          </div>
+
+          <div class="receipt-divider">--------------------------------</div>
+
+          <div class="receipt-wifi-box">
+            <div>WI-FI : <strong id="rcpWifiSsid">One Minnie's</strong></div>
+            <div>PASS  : <strong id="rcpWifiPass">ngopiminnies</strong></div>
+          </div>
+
+          <div class="receipt-divider">--------------------------------</div>
+
+          <div class="receipt-footer-note">
+            <p>*** TERIMA KASIH ATAS KUNJUNGAN ANDA ***</p>
+            <p>Simpan struk ini sebagai bukti transaksi resmi.</p>
+
+            <div class="receipt-barcode-wrap">
+              <svg id="rcpBarcodeSvg" viewBox="0 0 240 54" width="210" height="48" aria-label="Barcode Struk">
+                <rect width="240" height="54" fill="#FFFDF9" />
+                <rect x="12" y="6" width="3" height="32" fill="#000500" />
+                <rect x="18" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="23" y="6" width="4" height="32" fill="#000500" />
+                <rect x="31" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="35" y="6" width="2.5" height="32" fill="#000500" />
+                <rect x="42" y="6" width="5" height="32" fill="#000500" />
+                <rect x="50" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="54" y="6" width="3" height="32" fill="#000500" />
+                <rect x="61" y="6" width="2" height="32" fill="#000500" />
+                <rect x="66" y="6" width="4.5" height="32" fill="#000500" />
+                <rect x="74" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="78" y="6" width="3.5" height="32" fill="#000500" />
+                <rect x="85" y="6" width="2" height="32" fill="#000500" />
+                <rect x="90" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="94" y="6" width="5" height="32" fill="#000500" />
+                <rect x="103" y="6" width="2.5" height="32" fill="#000500" />
+                <rect x="109" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="113" y="6" width="4" height="32" fill="#000500" />
+                <rect x="121" y="6" width="2" height="32" fill="#000500" />
+                <rect x="126" y="6" width="3.5" height="32" fill="#000500" />
+                <rect x="133" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="137" y="6" width="4.5" height="32" fill="#000500" />
+                <rect x="145" y="6" width="2" height="32" fill="#000500" />
+                <rect x="150" y="6" width="3" height="32" fill="#000500" />
+                <rect x="157" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="161" y="6" width="5" height="32" fill="#000500" />
+                <rect x="169" y="6" width="2" height="32" fill="#000500" />
+                <rect x="174" y="6" width="3.5" height="32" fill="#000500" />
+                <rect x="181" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="185" y="6" width="4" height="32" fill="#000500" />
+                <rect x="193" y="6" width="2" height="32" fill="#000500" />
+                <rect x="198" y="6" width="5" height="32" fill="#000500" />
+                <rect x="206" y="6" width="1.5" height="32" fill="#000500" />
+                <rect x="210" y="6" width="3" height="32" fill="#000500" />
+                <rect x="217" y="6" width="2.5" height="32" fill="#000500" />
+                <rect x="223" y="6" width="2" height="32" fill="#000500" />
+                <text id="rcpBarcodeText" x="120" y="48" font-family="monospace" font-size="9" fill="#000500" text-anchor="middle" letter-spacing="1.5">1MM-00000</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-bottom-edge"></div>
+      </div>
+
+      <div class="modal-footer between no-print">
+        <button type="button" id="backToDigitalBtn" class="btn-secondary">&lt; Struk Digital</button>
+        <button type="button" id="printReceiptBtn" class="btn-primary">Print Kertas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
